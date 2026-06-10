@@ -1,0 +1,5 @@
+pl\salon\repo\PlayerRepository.class
+pl\salon\web\PlayerController.class
+pl\salon\CrudPlayerApplication.class
+pl\salon\model\Player$PlayerBuilder.class
+pl\salon\model\Player.class
