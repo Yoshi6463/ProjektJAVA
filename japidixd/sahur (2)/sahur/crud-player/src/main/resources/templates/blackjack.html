@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Blackjack</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #1a4314; color: #fff; }
+        .table-box { border: 3px solid #b89742; padding: 30px; border-radius: 20px; max-width: 650px; background-color: #245c1e; box-shadow: inset 0 0 50px rgba(0,0,0,0.6), 0 10px 20px rgba(0,0,0,0.3); margin: 0 auto; }
+        .card-container { display: flex; gap: 12px; justify-content: center; margin: 15px 0; min-height: 95px;}
+        .card {
+            background: white; border: 2px solid #333; border-radius: 8px;
+            width: 65px; height: 95px; display: flex; align-items: center; justify-content: center;
+            font-size: 22px; font-weight: bold; box-shadow: 3px 3px 8px rgba(0,0,0,0.4);
+        }
+        .red { color: #dc3545; }
+        .black { color: #212529; }
+        .hidden-card { background: #2c3e50; color: #fff; border: 2px solid #fff; }
+        .btn { padding: 12px 25px; font-size: 16px; font-weight: bold; margin: 5px; cursor: pointer; border-radius: 6px; border: none; transition: 0.2s; }
+        .btn-action { background-color: #ffc107; color: #212529; }
+        .btn-action:hover { background-color: #e0a800; }
+        .btn-secondary { background-color: #6c757d; color: white; text-decoration: none; display: inline-block; }
+        .btn-secondary:hover { background-color: #5a6268; }
+        .result-msg { background-color: rgba(255,255,255,0.9); color: #212529; padding: 15px; border-radius: 8px; font-size: 18px; font-weight: bold; text-align: center; margin: 20px 0; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .error { background-color: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; font-weight: bold; margin-bottom: 15px; text-align: center;}
+    </style>
+</head>
+<body>
+
+<div class="table-box">
+    <h1 style="text-align: center; margin-top: 0; color: #ffc107; text-shadow: 2px 2px 4px rgba(0,0,0,0.5);">🃏 BLACKJACK</h1>
+
+    <div style="text-align: center; margin-bottom: 15px; font-size: 16px;">
+        Gracz: <b th:text="${username}">Użytkownik</b> |
+        Balans: <b th:text="${balance}" style="color: #ffc107;">500</b> monet
+    </div>
+
+    <div th:if="${error}" class="error">
+        <span th:text="${error}"></span>
+    </div>
+
+    <div th:if="${status == 'START'}" style="text-align: center; padding: 20px 0;">
+        <form th:action="@{/games/blackjack/start}" method="post">
+            <p><label for="bet" style="font-size: 18px;"><b>Postaw zakład na rundę:</b></label></p>
+            <input type="number" id="bet" name="bet" min="1" th:max="${balance}" th:value="50" required
+                   style="padding: 10px; font-size: 18px; width: 120px; text-align: center; border-radius: 5px; border: 1px solid #ccc;"/>
+            <br><br>
+            <button type="submit" class="btn btn-action" style="font-size: 18px; padding: 12px 40px;">Rozdaj karty</button>
+        </form>
+    </div>
+
+    <div th:if="${status == 'IN_PROGRESS' || status == 'FINISHED'}">
+
+        <div style="text-align: center; margin-top: 10px;">
+            <h3 style="margin-bottom: 5px; color: #ffc107;">Karty Krupiera (Suma: <span th:text="${dealerScore}">0</span>)</h3>
+            <div class="card-container">
+                <div th:each="card : ${dealerHand}" class="card"
+                     th:classappend="${card == '??'} ? 'hidden-card' : (${#strings.contains(card, '♥') || #strings.contains(card, '♦')} ? 'red' : 'black')">
+                    <span th:text="${card}"></span>
+                </div>
+            </div>
+        </div>
+
+        <hr style="border: 0; border-top: 1px dashed rgba(255,255,255,0.3); margin: 25px 0;">
+
+        <div style="text-align: center;">
+            <h3 style="margin-bottom: 5px; color: #ffc107;">Twoje Karty (Suma: <span th:text="${playerScore}">0</span>)</h3>
+            <div class="card-container">
+                <div th:each="card : ${playerHand}" class="card"
+                     th:classappend="${#strings.contains(card, '♥') || #strings.contains(card, '♦')} ? 'red' : 'black'">
+                    <span th:text="${card}"></span>
+                </div>
+            </div>
+            <p>Twój bieżący zakład: <b th:text="${bet}" style="color: #ffc107;">0</b> monet</p>
+        </div>
+
+        <div th:if="${status == 'FINISHED'}" class="result-msg">
+            <span th:text="${resultText}">Wynik gry</span>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <div th:if="${status == 'IN_PROGRESS'}">
+                <form th:action="@{/games/blackjack/hit}" method="post" style="display: inline-block;">
+                    <button type="submit" class="btn btn-action">➕ Dobierz (Hit)</button>
+                </form>
+                <form th:action="@{/games/blackjack/stand}" method="post" style="display: inline-block;">
+                    <button type="submit" class="btn btn-action" style="background-color: #28a745; color: white;">✋ Pasuj (Stand)</button>
+                </form>
+            </div>
+
+            <div th:if="${status == 'FINISHED'}">
+                <form th:action="@{/games/blackjack/restart}" method="post" style="display: inline-block;">
+                    <button type="submit" class="btn btn-action">Zagraj Ponownie</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 15px;">
+        <a th:href="@{/games}" class="btn btn-secondary" style="font-size: 14px; padding: 8px 15px;">⬅️ Menu główne gier</a>
+    </div>
+</div>
+
+</body>
+</html>

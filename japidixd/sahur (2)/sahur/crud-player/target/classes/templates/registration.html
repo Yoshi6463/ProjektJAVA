@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Rejestracja</title>
+</head>
+<body>
+
+<h2>Rejestracja nowego gracza</h2>
+
+<form th:action="@{/register/process}" th:object="${player}" method="post">
+    <div>
+        <label>Login:</label>
+        <input th:field="*{login}" required />
+        <div th:if="${#fields.hasErrors('login')}" th:errors="*{login}"></div>
+    </div>
+
+    <div>
+        <label>Hasło:</label>
+        <input th:field="*{password}" type="password" required />
+        <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+    </div>
+
+    <div>
+        <label>Email:</label>
+        <input th:field="*{email}" />
+        <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+    </div>
+
+    <div>
+        <label>Wiek:</label>
+        <input th:field="*{age}" type="number" />
+        <div th:if="${#fields.hasErrors('age')}" th:errors="*{age}"></div>
+    </div>
+
+    <button type="submit">Zarejestruj</button>
+</form>
+
+<br/>
+<a th:href="@{/login}">Masz konto? Zaloguj się</a>
+</body>
+</html>

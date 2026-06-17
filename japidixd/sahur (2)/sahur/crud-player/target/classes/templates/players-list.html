@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<h2>Lista graczy</h2>
+
+<a href="/players/add">Dodaj nowego gracza</a>
+
+<table border="1">
+    <tr>
+        <th>ID</th>
+        <th>Login</th>
+        <th>Email</th>
+        <th>Wiek</th>
+        <th>Akcje</th>
+    </tr>
+
+    <tr th:each="p : ${players}">
+        <td th:text="${p.id}"></td>
+        <td th:text="${p.login}"></td>
+        <td th:text="${p.email}"></td>
+        <td th:text="${p.age}"></td>
+        <td>
+            <a th:href="@{'/players/edit/' + ${p.id}}">Edytuj</a>
+            <a th:href="@{'/players/delete/' + ${p.id}}">Usuń</a>
+        </td>
+    </tr>
+</table>
+
+</body>
+</html>

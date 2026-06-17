@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<h2>Formularz gracza</h2>
+
+<form th:action="@{/players/add}" th:object="${player}" method="post">
+
+    Login: <input th:field="*{login}"/>
+    <div th:if="${#fields.hasErrors('login')}" th:errors="*{login}"></div>
+
+    Hasło: <input th:field="*{password}" type="password"/>
+    <div th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+
+    Email: <input th:field="*{email}"/>
+    <div th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+
+    Wiek: <input th:field="*{age}" type="number"/>
+    <div th:if="${#fields.hasErrors('age')}" th:errors="*{age}"></div>
+
+    <button type="submit">Zapisz</button>
+</form>
+
+</body>
+</html>

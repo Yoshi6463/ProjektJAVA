@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Logowanie</title>
+</head>
+<body>
+<h1>Zaloguj się</h1>
+
+<div th:if="${param.error}" style="color: red;">
+    Błędny login lub hasło.
+</div>
+<div th:if="${param.logout}" style="color: green;">
+    Pomyślnie wylogowano.
+</div>
+
+<form th:action="@{/login-process}" method="post">
+    <div>
+        <label>Login:</label>
+        <input type="text" name="username" required />
+    </div>
+    <div>
+        <label>Hasło:</label>
+        <input type="password" name="password" required />
+    </div>
+    <button type="submit">Zaloguj</button>
+</form>
+
+<br/>
+<a th:href="@{/}">Wróć na stronę główną</a>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gra Pamięciowa - Memory</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f6f9; color: #333; text-align: center; }
+        .game-box { border: 1px solid #ddd; padding: 25px; border-radius: 12px; max-width: 500px; background-color: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: 0 auto; }
+
+        /* Siatka gry 4x4 */
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px auto; max-width: 400px; }
+
+        /* Styl karty */
+        .card {
+            height: 80px; background-color: #007bff; color: transparent;
+            font-size: 36px; display: flex; align-items: center; justify-content: center;
+            border-radius: 8px; cursor: pointer; user-select: none; transition: background-color 0.2s, color 0.1s;
+        }
+
+        /* Stan odkrytej karty */
+        .card.revealed { background-color: #fff; border: 2px solid #007bff; color: #333; cursor: default; }
+
+        /* Stan usuniętej pary z planszy */
+        .card.matched { visibility: hidden; pointer-events: none; }
+
+        .status-banner { font-size: 18px; font-weight: bold; margin: 15px 0; padding: 10px; border-radius: 6px; }
+        .preview { background-color: #fff3cd; color: #856404; }
+        .play-mode { background-color: #d4edda; color: #155724; }
+
+        .victory-box { display: none; background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 20px; border-radius: 8px; font-size: 20px; font-weight: bold; margin-top: 20px; }
+        .btn { display: inline-block; margin-top: 20px; padding: 10px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; border: none; cursor: pointer;}
+        .btn:hover { background-color: #5a6268; }
+        .btn-success { background-color: #28a745; }
+        .btn-success:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+
+<div class="game-box">
+    <h2 style="margin-top: 0;">🧠 Gra Pamięciowa (Memory)</h2>
+    <p>Gracz: <b th:text="${username}">Użytkownik</b></p>
+
+    <div id="statusBanner" class="status-banner preview">
+        Zapamiętaj obrazki! Zasłonięcie za: <span id="countdown">5</span> sek.
+    </div>
+
+    <h3 id="timerContainer" style="display: none; margin: 10px 0;">Czas gry: <span id="gameTimer" style="color: #007bff;">0.0</span>s</h3>
+
+    <div class="grid" id="gameGrid">
+        <div th:each="cardSymbol, iter : ${cards}" class="card revealed"
+             th:data-symbol="${cardSymbol}" th:id="'card-' + ${iter.index}" onclick="flipCard(this)">
+            <span th:text="${cardSymbol}"></span>
+        </div>
+    </div>
+
+    <div id="victoryBox" class="victory-box">
+        🎉 Gratulacje! Sparowałeś wszystkie kafelki!<br>
+        ⏱️ Twój czas ukończenia: <span id="finalTime" style="font-size: 24px; color: #155724;">0.0</span> sekund!
+        <br>
+        <button onclick="window.location.reload();" class="btn btn-success">Zagraj Ponownie</button>
+    </div>
+
+    <a th:href="@{/games}" class="btn">⬅️ Menu główne gier</a>
+</div>
+
+<script>
+    let countdownValue = 5;
+    let isPreview = true;
+    let selectedCards = [];
+    let matchedPairs = 0;
+
+    let startTime;
+    let timerInterval;
+
+    // 1. FAZA PODGLĄDU: Odliczanie 5 sekund
+    const countdownTimer = setInterval(() => {
+        countdownValue--;
+        document.getElementById("countdown").innerText = countdownValue;
+
+        if (countdownValue <= 0) {
+            clearInterval(countdownTimer);
+            endPreviewAndStartGame();
+        }
+    }, 1000);
+
+    // 2. JAWNE ZASŁONIĘCIE OBRAZKÓW I START STOPERU
+    function endPreviewAndStartGame() {
+        isPreview = false;
+
+        // Zmiana statusu baneru
+        const banner = document.getElementById("statusBanner");
+        banner.className = "status-banner play-mode";
+        banner.innerText = "🎮 Gra trwa! Znajdź wszystkie pary.";
+
+        // "Zasłonięcie" wszystkich kart (usuwamy klasę revealed)
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => card.classList.remove('revealed'));
+
+        // Uruchomienie stopera
+        document.getElementById("timerContainer").style.display = "block";
+        startTime = performance.now();
+        timerInterval = setInterval(() => {
+            const elapsed = (performance.now() - startTime) / 1000;
+            document.getElementById("gameTimer").innerText = elapsed.toFixed(1);
+        }, 100);
+    }
+
+    // 3. LOGIKA WYBORU I SPRAWDZANIA KAFELKÓW
+    function flipCard(cardElement) {
+        // Blokada klikania w fazie podglądu, kliknięcia odkrytej lub już usuniętej karty
+        if (isPreview || cardElement.classList.contains('revealed') || cardElement.classList.contains('matched') || selectedCards.length >= 2) {
+            return;
+        }
+
+        // Odkrycie wybranej karty
+        cardElement.classList.add('revealed');
+        selectedCards.push(cardElement);
+
+        // Jeśli wybrano 2 karty - następuje sprawdzenie
+        if (selectedCards.length === 2) {
+            const card1 = selectedCards[0];
+            const card2 = selectedCards[1];
+
+            if (card1.getAttribute('data-symbol') === card2.getAttribute('data-symbol')) {
+                // Trafienie! Obrazki są takie same
+                setTimeout(() => {
+                    card1.classList.add('matched');
+                    card2.classList.add('matched');
+                    selectedCards = [];
+                    matchedPairs++;
+
+                    // ZAKOŃCZENIE GRY: Gdy sparowano 8 par (wszystkie 16 kart)
+                    if (matchedPairs === 8) {
+                        endGame();
+                    }
+                }, 500); // Małe opóźnienie dla oka
+            } else {
+                // Pudło! Obrazki nie są takie same -> "zasłonięcie" z powrotem
+                setTimeout(() => {
+                    card1.classList.remove('revealed');
+                    card2.classList.remove('revealed');
+                    selectedCards = [];
+                }, 1000); // Czas na przyjrzenie się nietrafionym kartom (1 sekunda)
+            }
+        }
+    }
+
+    // 4. EKRAN KOŃCOWY Z CZASEM UKOŃCZENIA
+    function endGame() {
+        clearInterval(timerInterval);
+        const finalElapsed = (performance.now() - startTime) / 1000;
+
+        document.getElementById("statusBanner").style.display = "none";
+        document.getElementById("timerContainer").style.display = "none";
+        document.getElementById("gameGrid").style.display = "none";
+
+        document.getElementById("finalTime").innerText = finalElapsed.toFixed(2);
+        document.getElementById("victoryBox").style.display = "block";
+    }
+</script>
+</body>
+</html>

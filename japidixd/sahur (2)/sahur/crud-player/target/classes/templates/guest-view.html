@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gra - Tryb Gościa</title>
+</head>
+<body>
+<h1>Witaj, Nieznajomy!</h1>
+<p style="color: gray;">Grasz w trybie tymczasowym. Twoje wyniki znikną po zamknięciu przeglądarki i nie zostaną przypisane do żadnego konta.</p>
+
+<h2>Twój aktualny balans: <span th:text="${balance}" style="color: gold; text-shadow: 1px 1px 2px black;">0</span> monet</h2>
+
+<form th:action="@{/guest/play}" method="post">
+    <button type="submit" style="padding: 10px; font-size: 16px; cursor: pointer;">Zagraj (Losowanie wyniku)</button>
+</form>
+
+<br/><br/>
+<a th:href="@{/}">Wróć na stronę główną</a>
+</body>
+</html>

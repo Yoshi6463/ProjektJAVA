@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gra w Wisielca</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f6f9; color: #333; text-align: center; }
+        .game-box { border: 1px solid #ddd; padding: 25px; border-radius: 12px; max-width: 550px; background-color: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: 0 auto; }
+        .word-display { font-size: 32px; font-weight: bold; letter-spacing: 5px; margin: 20px 0; color: #2c3e50; }
+        .gallows { font-family: monospace; font-size: 18px; background: #e9ecef; padding: 15px; border-radius: 8px; display: inline-block; text-align: left; margin: 15px 0; line-height: 1.2; }
+        .keyboard { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 450px; margin: 20px auto; }
+        .letter-btn { padding: 10px; width: 42px; font-weight: bold; font-size: 16px; cursor: pointer; border-radius: 4px; border: 1px solid #ccc; background: #fff; transition: 0.2s; }
+        .letter-btn:hover:not(:disabled) { background: #007bff; color: #fff; border-color: #007bff; }
+        .letter-btn:disabled { background: #e9ecef; color: #adb5bd; cursor: not-allowed; border-color: #dee2e6; }
+        .msg { padding: 15px; border-radius: 6px; font-size: 20px; font-weight: bold; margin: 20px 0; }
+        .win { background-color: #d4edda; color: #155724; }
+        .lose { background-color: #f8d7da; color: #721c24; }
+        .btn-main { display: inline-block; margin-top: 15px; padding: 10px 20px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; border: none; cursor: pointer; }
+        .btn-main:hover { background-color: #5a6268; }
+        .btn-success { background-color: #28a745; }
+        .btn-success:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+
+<div class="game-box">
+    <h2 style="margin-top: 0;">🪢 Klasyczny Wisielec</h2>
+    <p>Gracz: <b th:text="${username}">Użytkownik</b></p>
+
+    <div th:if="${status == 'START'}" style="padding: 30px 0;">
+        <form th:action="@{/games/hangman/start}" method="post">
+            <button type="submit" class="btn-main btn-success" style="font-size: 18px;">Rozpocznij Grę</button>
+        </form>
+    </div>
+
+    <div th:if="${status != 'START'}">
+
+        <div class="gallows">
+<pre th:switch="${mistakes}">
+<span th:case="0">
+  +---+
+  |   |
+      |
+      |
+      |
+      |
+=========</span>
+<span th:case="1">
+  +---+
+  |   |
+  O   |
+      |
+      |
+      |
+=========</span>
+<span th:case="2">
+  +---+
+  |   |
+  O   |
+  |   |
+      |
+      |
+=========</span>
+<span th:case="3">
+  +---+
+  |   |
+  O   |
+ /|   |
+      |
+      |
+=========</span>
+<span th:case="4">
+  +---+
+  |   |
+  O   |
+ /|\  |
+      |
+      |
+=========</span>
+<span th:case="5">
+  +---+
+  |   |
+  O   |
+ /|\  |
+ /    |
+      |
+=========</span>
+<span th:case="6">
+  +---+
+  |   |
+  O   |
+ /|\  |
+ / \  |
+      |
+=========</span>
+</pre>
+        </div>
+
+        <div class="word-display" th:text="${maskedWord}">_ _ _ _ _</div>
+        <p>Liczba błędów: <b th:text="${mistakes}">0</b> / 6</p>
+
+        <div th:if="${status == 'IN_PROGRESS'}" class="keyboard">
+            <form th:each="letter : ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.toCharArray()}" th:action="@{/games/hangman/guess}" method="post" style="display: inline;">
+                <input type="hidden" name="letter" th:value="${letter}" />
+                <button type="submit" class="letter-btn" th:text="${letter}" th:disabled="${#lists.contains(guessed, letter)}"></button>
+            </form>
+        </div>
+
+        <div th:if="${status == 'WON'}" class="msg win">
+            🎉 GRATULACJE! Odgadłeś słowo!
+        </div>
+
+        <div th:if="${status == 'LOST'}" class="msg lose">
+            😢 PRZEGRANA! Nie udało się. <br>
+            Prawidłowe słowo to: <b th:text="${word}">SŁOWO</b>
+        </div>
+
+        <div th:if="${status == 'WON' || status == 'LOST'}">
+            <form th:action="@{/games/hangman/start}" method="post" style="display: inline-block;">
+                <button type="submit" class="btn-main btn-success">Zagraj Ponownie</button>
+            </form>
+        </div>
+    </div>
+
+    <div style="margin-top: 25px; border-top: 1px solid #eee; padding-top: 15px;">
+        <a th:href="@{/games}" class="btn-main">⬅️ Menu główne gier</a>
+    </div>
+</div>
+
+</body>
+</html>
